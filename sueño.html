@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<center>
+<h1>JavaScript Project</h1>
+<h2>Counter PRO MAX</h2>
+
+<p id="count" style="font-size:40px;">0</p>
+
+<button id="btnPlus">+1</button>
+<button id="btnMinus">-1</button>
+
+<br><br>
+
+<input type="number" id="customValue" placeholder="Enter number">
+<button onclick="addCustom()">Add</button>
+
+<br><br>
+
+<button id="btnReset">Reset</button>
+<button id="btnSave">Save</button>
+<button id="btnLoad">Load</button>
+
+<br><br>
+
+<p id="clicks">Clicks: 0</p>
+<p id="record">Record: 0</p>
+<p id="goalText">Goal: 10</p>
+<input type="number" id="goalInput" placeholder="Set goal">
+<button onclick="setGoal()">Set Goal</button>
+
+<br><br>
+
+<p id="timer">Time: 0s</p>
+<p id="lastAction">Last action: None</p>
+<p id="message"></p>
+
+</center>
+
+<script>
+
+let count = 0;
+let clicks = 0;
+let record = 0;
+let goal = 10;
+let time = 0;
+
+// Eventos
+document.getElementById("btnPlus").addEventListener("click", increaseCount);
+document.getElementById("btnMinus").addEventListener("click", decreaseCount);
+document.getElementById("btnReset").addEventListener("click", resetCount);
+document.getElementById("btnSave").addEventListener("click", saveCount);
+document.getElementById("btnLoad").addEventListener("click", loadCount);
+
+// Teclado
+document.addEventListener("keydown", function(e) {
+  if (e.key === "ArrowUp") increaseCount();
+  if (e.key === "ArrowDown") decreaseCount();
+  if (e.key === "r") resetCount();
+});
+
+// Timer
+setInterval(function() {
+  time++;
+  document.getElementById("timer").innerHTML = "Time: " + time + "s";
+}, 1000);
+
+// Cargar al iniciar
+window.onload = loadCount;
+
+// Actualizar pantalla
+function updateCount() {
+  document.getElementById("count").innerHTML = count;
+  document.getElementById("clicks").innerHTML = "Clicks: " + clicks;
+  document.getElementById("record").innerHTML = "Record: " + record;
+  document.getElementById("goalText").innerHTML = "Goal: " + goal;
+
+  // Verificar récord
+  if (count > record) {
+    record = count;
+  }
+
+  // Verificar meta
+  if (count === goal) {
+    showMessage("🎉 Alcanzaste la meta!");
+  }
+}
+
+// Mensajes
+function showMessage(text) {
+  document.getElementById("message").innerHTML = text;
+}
+
+// Acción
+function setLastAction(text) {
+  document.getElementById("lastAction").innerHTML = "Last action: " + text;
+}
+
+// +1
+function increaseCount() {
+  count++;
+  clicks++;
+  updateCount();
+  setLastAction("Sumar");
+}
+
+// -1
+function decreaseCount() {
+  if (count > 0) {
+    count--;
+    clicks++;
+    updateCount();
+    setLastAction("Restar");
+  }
+}
+
+// Reset
+function resetCount() {
+  count = 0;
+  clicks = 0;
+  time = 0;
+  updateCount();
+  setLastAction("Reset");
+  showMessage("Reiniciado");
+}
+
+// Sumar personalizado
+function addCustom() {
+  let value = Number(document.getElementById("customValue").value);
+  if (!isNaN(value)) {
+    count += value;
+    clicks++;
+    updateCount();
+    setLastAction("Suma personalizada");
+  }
+}
+
+// Meta
+function setGoal() {
+  let g = Number(document.getElementById("goalInput").value);
+  if (!isNaN(g) && g > 0) {
+    goal = g;
+    updateCount();
+    showMessage("Meta actualizada");
+  }
+}
+
+// Guardar
+function saveCount() {
+  localStorage.setItem("count", count);
+  localStorage.setItem("record", record);
+  showMessage("Guardado ✔");
+  setLastAction("Guardar");
+}
+
+// Cargar
+function loadCount() {
+  let saved = localStorage.getItem("count");
+  let savedRecord = localStorage.getItem("record");
+
+  if (saved !== null) count = Number(saved);
+  if (savedRecord !== null) record = Number(savedRecord);
+
+  updateCount();
+  setLastAction("Cargar");
+}
+
+</script>
+
+</body>
+</html>

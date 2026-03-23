@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<center>
+<h1>JavaScript Project</h1>
+<h2>Advanced Counter</h2>
+
+<h3 id="count">0</h3>
+
+<br>
+
+<button onclick="increaseCount()">+1</button>
+<button onclick="decreaseCount()">-1</button>
+<button onclick="increaseFive()">+5</button>
+<button onclick="decreaseFive()">-5</button>
+
+<br><br>
+
+<button onclick="resetCount()">Reset</button>
+<button onclick="saveCount()">Save</button>
+<button onclick="loadCount()">Load</button>
+<button onclick="clearHistory()">Clear History</button>
+
+<br><br>
+
+<p id="message"></p>
+
+<h3>Last Saved Value:</h3>
+<p id="lastSaved">None</p>
+
+<h3>History:</h3>
+<p id="history">No data</p>
+
+</center>
+
+<script>
+
+let count = 0;
+
+// Mostrar contador
+function updateCount() {
+  document.getElementById("count").innerHTML = count;
+}
+
+// +1
+function increaseCount() {
+  count++;
+  updateCount();
+}
+
+// -1
+function decreaseCount() {
+  if (count > 0) {
+    count--;
+    updateCount();
+  }
+}
+
+// +5
+function increaseFive() {
+  count += 5;
+  updateCount();
+}
+
+// -5
+function decreaseFive() {
+  if (count >= 5) {
+    count -= 5;
+  } else {
+    count = 0;
+  }
+  updateCount();
+}
+
+// Reset
+function resetCount() {
+  count = 0;
+  updateCount();
+  showMessage("Contador reiniciado");
+}
+
+// Guardar
+function saveCount() {
+  localStorage.setItem("count", count);
+
+  let history = localStorage.getItem("history");
+  if (history === null) {
+    history = "";
+  }
+
+  history += count + " ";
+  localStorage.setItem("history", history);
+
+  document.getElementById("lastSaved").innerHTML = count;
+
+  showMessage("Guardado ✔");
+  showHistory();
+}
+
+// Cargar
+function loadCount() {
+  let saved = localStorage.getItem("count");
+  if (saved !== null) {
+    count = Number(saved);
+  }
+
+  let history = localStorage.getItem("history");
+  if (history !== null) {
+    document.getElementById("history").innerHTML = history;
+  }
+
+  document.getElementById("lastSaved").innerHTML = saved || "None";
+
+  updateCount();
+}
+
+// Mostrar historial
+function showHistory() {
+  let history = localStorage.getItem("history");
+  if (history !== null) {
+    document.getElementById("history").innerHTML = history;
+  }
+}
+
+// Borrar historial
+function clearHistory() {
+  localStorage.removeItem("history");
+  document.getElementById("history").innerHTML = "No data";
+  showMessage("Historial borrado");
+}
+
+// Mensajes
+function showMessage(text) {
+  document.getElementById("message").innerHTML = text;
+}
+
+// Cargar al iniciar
+window.onload = loadCount;
+
+</script>
+
+</body>
+</html>

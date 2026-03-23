@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<style>
+input {
+  padding: 8px;
+  width: 260px;
+  margin-bottom: 4px;
+}
+.error {
+  color: red;
+  margin: 0;
+}
+.ok {
+  color: green;
+  margin: 0;
+}
+.field {
+  margin-bottom: 12px;
+}
+</style>
+<body>
+
+<h1>Sign Up System PRO MAX</h1>
+
+<input id="search" placeholder="Search user">
+
+<p id="userCount"></p>
+
+<form id="signupForm">
+
+<div class="field">
+  <label>Name:</label><br>
+  <input id="name" type="text">
+  <p id="nameError" class="error"></p>
+</div>
+
+<div class="field">
+  <label>Email:</label><br>
+  <input id="email" type="text">
+  <p id="emailError" class="error"></p>
+</div>
+
+<div class="field">
+  <label>Password:</label><br>
+  <input id="password" type="password">
+  <button type="button" onclick="togglePass()">👁️</button>
+  <p id="passwordError" class="error"></p>
+</div>
+
+<div class="field">
+  <label>Confirm Password:</label><br>
+  <input id="confirm" type="password">
+  <button type="button" onclick="toggleConfirm()">👁️</button>
+  <p id="confirmError" class="error"></p>
+</div>
+
+<p><button type="submit">Save User</button></p>
+
+</form>
+
+<p id="result"></p>
+
+<h3>Users:</h3>
+<ul id="userList"></ul>
+
+<script>
+
+let users = JSON.parse(localStorage.getItem("users")) || [];
+let editIndex = -1;
+
+// Inputs
+const form = document.getElementById("signupForm");
+const nameInput = document.getElementById("name");
+const emailInput = document.getElementById("email");
+const passInput = document.getElementById("password");
+const confirmInput = document.getElementById("confirm");
+
+const nameError = document.getElementById("nameError");
+const emailError = document.getElementById("emailError");
+const passError = document.getElementById("passwordError");
+const confirmError = document.getElementById("confirmError");
+const result = document.getElementById("result");
+
+// Mostrar usuarios
+function displayUsers(filter="") {
+  let html = "";
+  let count = 0;
+
+  for (let i = 0; i < users.length; i++) {
+
+    if (!users[i].name.toLowerCase().includes(filter.toLowerCase())) continue;
+
+    count++;
+
+    html += "<li>";
+    html += users[i].name + " (" + users[i].email + ")";
+    html += " <button onclick='editUser(" + i + ")'>Edit</button>";
+    html += " <button onclick='deleteUser(" + i + ")'>Delete</button>";
+    html += "</li>";
+  }
+
+  document.getElementById("userList").innerHTML = html;
+  document.getElementById("userCount").innerHTML = "Users: " + count;
+}
+
+// Validaciones
+function validateForm() {
+
+  let valid = true;
+
+  if (nameInput.value.trim().length < 3) {
+    nameError.innerHTML = "Invalid name";
+    valid = false;
+  } else nameError.innerHTML = "";
+
+  let emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,}$/;
+  if (!emailPattern.test(emailInput.value)) {
+    emailError.innerHTML = "Invalid email";
+    valid = false;
+  } else emailError.innerHTML = "";
+
+  if (passInput.value.length < 8) {
+    passError.innerHTML = "Min 8 characters";
+    valid = false;
+  } else passError.innerHTML = "";
+
+  if (confirmInput.value !== passInput.value) {
+    confirmError.innerHTML = "Passwords do not match";
+    valid = false;
+  } else confirmError.innerHTML = "";
+
+  return valid;
+}
+
+// Guardar
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  if (!validateForm()) return;
+
+  let user = {
+    name: nameInput.value.trim(),
+    email: emailInput.value,
+    pass: passInput.value
+  };
+
+  if (editIndex === -1) {
+    users.push(user);
+  } else {
+    users[editIndex] = user;
+    editIndex = -1;
+  }
+
+  localStorage.setItem("users", JSON.stringify(users));
+
+  form.reset();
+  result.innerHTML = "Saved ✔";
+  result.className = "ok";
+
+  displayUsers();
+});
+
+// Editar
+function editUser(i) {
+  let u = users[i];
+  nameInput.value = u.name;
+  emailInput.value = u.email;
+  passInput.value = u.pass;
+  confirmInput.value = u.pass;
+
+  editIndex = i;
+}
+
+// Eliminar
+function deleteUser(i) {
+  users.splice(i, 1);
+  localStorage.setItem("users", JSON.stringify(users));
+  displayUsers();
+}
+
+// Buscar
+document.getElementById("search").addEventListener("input", function() {
+  displayUsers(this.value);
+});
+
+// Mostrar/ocultar contraseña
+function togglePass() {
+  passInput.type = passInput.type === "password" ? "text" : "password";
+}
+
+function toggleConfirm() {
+  confirmInput.type = confirmInput.type === "password" ? "text" : "password";
+}
+
+// Inicializar
+displayUsers();
+
+</script>
+
+</body>
+</html>

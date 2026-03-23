@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<style>
+.modal-overlay {
+  display: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal-overlay.show {
+  display: block;
+}
+
+.modal-box {
+  background: white;
+  width: 90%;
+  max-width: 400px;
+  margin: 100px auto;
+  padding: 20px;
+  border-radius: 10px;
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  font-size: 24px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+</style>
+
+<body>
+
+<center>
+<h1>JavaScript Project</h1>
+<h2>Modal Popup ULTRA</h2>
+
+<button id="openBtn">Open / Close Modal</button>
+
+<p id="counter">Opened: 0 times</p>
+<p id="history">History: None</p>
+
+</center>
+
+<div id="modal" class="modal-overlay">
+  <div class="modal-box">
+    <button id="closeBtn" class="modal-close">×</button>
+
+    <h3 id="modalTitle">Hello!</h3>
+    <p id="modalText">This is a modal popup.</p>
+  </div>
+</div>
+
+<script>
+
+let modal = document.getElementById("modal");
+let openBtn = document.getElementById("openBtn");
+let closeBtn = document.getElementById("closeBtn");
+
+let openCount = 0;
+let history = [];
+let autoCloseTimer = null;
+
+// Mensajes aleatorios
+let messages = [
+  {title: "Hola 👋", text: "Bienvenido al modal"},
+  {title: "Info 📢", text: "Esto es un mensaje dinámico"},
+  {title: "Tip 💡", text: "Puedes cerrar con ESC"},
+  {title: "Wow 😎", text: "Tu proyecto está pro"}
+];
+
+// Toggle abrir/cerrar
+openBtn.addEventListener("click", function() {
+  if (modal.classList.contains("show")) {
+    closeModal();
+  } else {
+    openModal();
+  }
+});
+
+// Abrir modal
+function openModal() {
+  modal.classList.add("show");
+
+  // Mensaje aleatorio
+  let random = messages[Math.floor(Math.random() * messages.length)];
+  document.getElementById("modalTitle").innerHTML = random.title;
+  document.getElementById("modalText").innerHTML = random.text;
+
+  // Contador
+  openCount++;
+  document.getElementById("counter").innerHTML = "Opened: " + openCount + " times";
+
+  // Historial
+  history.push(random.title);
+  document.getElementById("history").innerHTML = "History: " + history.join(", ");
+
+  // Auto cerrar en 5s
+  clearTimeout(autoCloseTimer);
+  autoCloseTimer = setTimeout(closeModal, 5000);
+}
+
+// Cerrar modal
+closeBtn.addEventListener("click", closeModal);
+
+function closeModal() {
+  modal.classList.remove("show");
+  clearTimeout(autoCloseTimer);
+}
+
+// Click fuera
+window.addEventListener("click", function(e) {
+  if (e.target === modal) {
+    closeModal();
+  }
+});
+
+// ESC
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Escape") {
+    closeModal();
+  }
+});
+
+</script>
+
+</body>
+</html>

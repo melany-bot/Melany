@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<center>
+<h1>JavaScript Project</h1>
+<h2>To-Do List PRO</h2>
+
+<input id="task" placeholder="New task">
+<button onclick="addTask()">Add</button>
+
+<br><br>
+
+<button onclick="filterTasks('all')">All</button>
+<button onclick="filterTasks('done')">Completed</button>
+<button onclick="filterTasks('pending')">Pending</button>
+
+<br><br>
+
+<ul id="list"></ul>
+
+<p id="stats"></p>
+<p id="message"></p>
+
+<button onclick="clearAll()">Clear All</button>
+
+</center>
+
+<script>
+
+let tasks = [];
+let filter = "all";
+
+// Enter para agregar tarea
+document.getElementById("task").addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    addTask();
+  }
+});
+
+// Mostrar tareas
+function displayTasks() {
+  let html = "";
+  let completed = 0;
+
+  for (let i = 0; i < tasks.length; i++) {
+
+    if (tasks[i].done) completed++;
+
+    if (
+      (filter === "done" && !tasks[i].done) ||
+      (filter === "pending" && tasks[i].done)
+    ) {
+      continue;
+    }
+
+    html += "<li>";
+
+    html += "<input type='checkbox' onclick='toggleTask(" + i + ")' " + (tasks[i].done ? "checked" : "") + "> ";
+
+    html += tasks[i].text;
+
+    html += " <button onclick='removeTask(" + i + ")'>x</button>";
+
+    html += "</li>";
+  }
+
+  document.getElementById("list").innerHTML = html;
+
+  document.getElementById("stats").innerHTML =
+    "Total: " + tasks.length + " | Completed: " + completed;
+
+}
+
+// Agregar tarea
+function addTask() {
+  let input = document.getElementById("task");
+  let text = input.value;
+
+  if (text === "") return;
+
+  tasks.push({ text: text, done: false });
+
+  input.value = "";
+
+  saveTasks();
+  displayTasks();
+  showMessage("Task added ✔");
+}
+
+// Marcar completada
+function toggleTask(i) {
+  tasks[i].done = !tasks[i].done;
+  saveTasks();
+  displayTasks();
+}
+
+// Eliminar
+function removeTask(i) {
+  tasks.splice(i, 1);
+  saveTasks();
+  displayTasks();
+  showMessage("Task removed");
+}
+
+// Limpiar todo
+function clearAll() {
+  tasks = [];
+  saveTasks();
+  displayTasks();
+  showMessage("All tasks cleared");
+}
+
+// Filtro
+function filterTasks(type) {
+  filter = type;
+  displayTasks();
+}
+
+// Guardar
+function saveTasks() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+// Cargar
+function loadTasks() {
+  let saved = localStorage.getItem("tasks");
+  if (saved !== null) {
+    tasks = JSON.parse(saved);
+  }
+}
+
+// Mensajes
+function showMessage(text) {
+  document.getElementById("message").innerHTML = text;
+}
+
+// Inicializar
+loadTasks();
+displayTasks();
+
+</script>
+
+</body>
+</html>
